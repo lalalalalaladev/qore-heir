@@ -46,9 +46,12 @@ async function main() {
 
   // Beneficiary = deployer; guardians = 3 distinct addresses from the same
   // mnemonic (EVM paths /1, /2, /3); threshold 2 of 3.
+  // NOTE: ethers.Wallet.fromPhrase IGNORES its path argument (always /0),
+  // so derive guardians via HDNodeWallet.fromPhrase(mnemonic, path).
   const beneficiary = wallet.address;
   const guardians = [1, 2, 3].map(
-    (i) => ethers.Wallet.fromPhrase(mnemonic, provider, `m/44'/60'/0'/0/${i}`).address,
+    (i) =>
+      ethers.HDNodeWallet.fromPhrase(mnemonic, `m/44'/60'/0'/0/${i}`).address,
   );
   console.log("Beneficiary:", beneficiary);
   console.log("Guardians:", guardians.join(", "));
